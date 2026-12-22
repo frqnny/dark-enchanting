@@ -1,5 +1,6 @@
-package io.github.frqnny.darkenchanting;
+package io.github.frqnny.darkenchanting.neoforge;
 
+import io.github.frqnny.darkenchanting.DarkEnchanting;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 

@@ -1,25 +1,23 @@
 package io.github.frqnny.darkenchanting.client.screen.widget;
 
 import io.github.frqnny.darkenchanting.util.TagUtils;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.RenderPipelines;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.navigation.GuiNavigationType;
-import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
-import net.minecraft.client.gui.screen.narration.NarrationPart;
-import net.minecraft.client.gui.widget.ClickableWidget;
-import net.minecraft.client.input.KeyCodes;
-import net.minecraft.client.sound.SoundManager;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.InputType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.function.IntConsumer;
 
@@ -29,44 +27,43 @@ import java.util.function.IntConsumer;
  *  2. Built in min/max values
  *  3. Hardcoded interoperability with Enchantments to insert more logic here
  */
-@Environment(EnvType.CLIENT)
-public class EnchantSliderWidget extends ClickableWidget {
-    private static final Identifier TEXTURE = Identifier.of("widget/slider");
-    private static final Identifier HIGHLIGHTED_TEXTURE = Identifier.of("widget/slider_highlighted");
-    private static final Identifier HANDLE_TEXTURE = Identifier.of("widget/slider_handle");
-    private static final Identifier HANDLE_HIGHLIGHTED_TEXTURE = Identifier.of("widget/slider_handle_highlighted");
+public class EnchantSliderWidget extends AbstractWidget {
+    private static final Identifier TEXTURE = Identifier.parse("widget/slider");
+    private static final Identifier HIGHLIGHTED_TEXTURE = Identifier.parse("widget/slider_highlighted");
+    private static final Identifier HANDLE_TEXTURE = Identifier.parse("widget/slider_handle");
+    private static final Identifier HANDLE_HIGHLIGHTED_TEXTURE = Identifier.parse("widget/slider_handle_highlighted");
     private static final int MIN_ENCHANT_VALUE = 0;
-    private final RegistryEntry<Enchantment> enchantment;
+    private final Holder<Enchantment> enchantment;
     private final int max;
     protected int level;
     private boolean sliderFocused;
     private IntConsumer callback = null;
     private boolean activated = true;
 
-    public EnchantSliderWidget(RegistryEntry<Enchantment> enchantment, int level, int max) {
+    public EnchantSliderWidget(Holder<Enchantment> enchantment, int level, int max) {
         super(0, 0, 120, 18, getLabel(enchantment, level, true));
         this.enchantment = enchantment;
         this.level = level;
         this.max = max;
     }
 
-    public static Text getLabel(RegistryEntry<Enchantment> enchantment, int level, boolean activated) {
-        MutableText mutableText = MutableText.of(enchantment.value().description().getContent());
-        var world = MinecraftClient.getInstance().world;
+    public static Component getLabel(Holder<Enchantment> enchantment, int level, boolean activated) {
+        MutableComponent mutableText = MutableComponent.create(enchantment.value().description().getContents());
+        var world = Minecraft.getInstance().level;
         if (activated) {
             if (TagUtils.isEnchantmentCurse(world, enchantment.value())) {
-                mutableText.formatted(Formatting.RED);
+                mutableText.withStyle(ChatFormatting.RED);
             } else if (TagUtils.isEnchantmentTreasure(world, enchantment.value())) {
-                mutableText.formatted(Formatting.BLUE);
+                mutableText.withStyle(ChatFormatting.BLUE);
             } else {
-                mutableText.formatted(Formatting.WHITE);
+                mutableText.withStyle(ChatFormatting.WHITE);
             }
         } else {
-            mutableText.formatted(Formatting.DARK_GRAY);
+            mutableText.withStyle(ChatFormatting.DARK_GRAY);
         }
 
         if (level > 0) {
-            mutableText.append(" ").append(Text.translatable("enchantment.level." + level));
+            mutableText.append(" ").append(Component.translatable("enchantment.level." + level));
         }
 
         return mutableText;
@@ -97,49 +94,45 @@ public class EnchantSliderWidget extends ClickableWidget {
     }
 
     private Identifier getHandleTexture() {
-        if (this.hovered || this.sliderFocused) {
+        if (this.isHovered || this.sliderFocused) {
             return HANDLE_HIGHLIGHTED_TEXTURE;
         }
         return HANDLE_TEXTURE;
     }
 
     @Override
-    protected MutableText getNarrationMessage() {
-        return Text.translatable("gui.narrate.slider", this.getMessage());
+    protected MutableComponent createNarrationMessage() {
+        return Component.translatable("gui.narrate.slider", this.getMessage());
     }
 
     @Override
-    public void appendClickableNarrations(NarrationMessageBuilder builder) {
-        builder.put(NarrationPart.TITLE, this.getNarrationMessage());
+    public void updateWidgetNarration(NarrationElementOutput builder) {
+        builder.add(NarratedElementType.TITLE, this.createNarrationMessage());
         if (this.active) {
             if (this.isFocused()) {
-                builder.put(NarrationPart.USAGE, Text.translatable("narration.slider.usage.focused"));
+                builder.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.focused"));
             } else {
-                builder.put(NarrationPart.USAGE, Text.translatable("narration.slider.usage.hovered"));
+                builder.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.hovered"));
             }
         }
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
-        MinecraftClient minecraftClient = MinecraftClient.getInstance();
-        //context.setShaderColor(1.0f, 1.0f, 1.0f, this.alpha);
-        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.getTexture(), this.getX(), this.getY(), this.getWidth(), this.getHeight());
+    public void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        context.blitSprite(RenderPipelines.GUI_TEXTURED, this.getTexture(), this.getX(), this.getY(), this.getWidth(), this.getHeight());
         if (activated) {
             double ratio = (double) this.level / this.max;
             int xOffset = (int) Math.round(ratio * (this.getWidth() - 8));
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.getHandleTexture(), this.getX() + xOffset, this.getY(), 8, this.getHeight());
+            context.blitSprite(RenderPipelines.GUI_TEXTURED, this.getHandleTexture(), this.getX() + xOffset, this.getY(), 8, this.getHeight());
         }
-        //context.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        int i = this.active ? 16777215 : 10526880;
-        this.drawScrollableText(context, minecraftClient.textRenderer, 8, i | MathHelper.ceil(this.alpha * 255.0F) << 24);
+        extractScrollingStringOverContents(context.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE), getMessage(), 8);
 
     }
 
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
-        this.setValueFromMouse(mouseX);
+    public void onClick(MouseButtonEvent event, boolean doubleClick) {
+        this.setValueFromMouse(event.x());
     }
 
     @Override
@@ -149,24 +142,20 @@ public class EnchantSliderWidget extends ClickableWidget {
             this.sliderFocused = false;
             return;
         }
-        GuiNavigationType guiNavigationType = MinecraftClient.getInstance().getNavigationType();
-        if (guiNavigationType == GuiNavigationType.MOUSE || guiNavigationType == GuiNavigationType.KEYBOARD_TAB) {
+        InputType guiNavigationType = Minecraft.getInstance().getLastInputType();
+        if (guiNavigationType == InputType.MOUSE || guiNavigationType == InputType.KEYBOARD_TAB) {
             this.sliderFocused = true;
         }
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (KeyCodes.isToggle(keyCode)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isSelection()) {
             this.sliderFocused = !this.sliderFocused;
             return true;
         }
         if (this.sliderFocused) {
-            int change = switch (keyCode) {
-                case GLFW.GLFW_KEY_LEFT -> -1;
-                case GLFW.GLFW_KEY_RIGHT -> 1;
-                default -> 0;
-            };
+            int change = event.isLeft() ? -1 : event.isRight() ? 1 : 0;
             this.setValue(this.level + change);
             return true;
         }
@@ -183,7 +172,7 @@ public class EnchantSliderWidget extends ClickableWidget {
     private void setValue(int value) {
         if (isActivated()) {
             int d = this.level;
-            this.level = MathHelper.clamp(value, MIN_ENCHANT_VALUE, max);
+            this.level = Mth.clamp(value, MIN_ENCHANT_VALUE, max);
             if (d != this.level) {
                 this.applyValue();
             }
@@ -194,9 +183,9 @@ public class EnchantSliderWidget extends ClickableWidget {
     }
 
     @Override
-    protected void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
-        this.setValueFromMouse(mouseX);
-        super.onDrag(mouseX, mouseY, deltaX, deltaY);
+    protected void onDrag(MouseButtonEvent event, double deltaX, double deltaY) {
+        this.setValueFromMouse(event.x());
+        super.onDrag(event, deltaX, deltaY);
     }
 
     @Override
@@ -204,8 +193,8 @@ public class EnchantSliderWidget extends ClickableWidget {
     }
 
     @Override
-    public void onRelease(double mouseX, double mouseY) {
-        super.playDownSound(MinecraftClient.getInstance().getSoundManager());
+    public void onRelease(MouseButtonEvent event) {
+        super.playDownSound(Minecraft.getInstance().getSoundManager());
     }
 
     protected void updateMessage() {

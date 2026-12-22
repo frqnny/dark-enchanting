@@ -1,31 +1,31 @@
 package io.github.frqnny.darkenchanting.util;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 
 //Due to horrible vanilla methods, these should be used instead when dealing with xp
 public class PlayerUtils {
-    public static void syncExperience(PlayerEntity player, int totalExperience) {
-        player.addExperience(0);
-        player.addExperienceLevels(0);
+    public static void syncExperience(Player player, int totalExperience) {
+        player.giveExperiencePoints(0);
+        player.giveExperienceLevels(0);
 
         player.totalExperience = totalExperience;
 
-        if (player instanceof ServerPlayerEntity serverPlayer) {
-            serverPlayer.addExperience(0);
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.giveExperiencePoints(0);
         }
 
     }
 
-    public static int syncAndGetTotalExperience(PlayerEntity player) {
+    public static int syncAndGetTotalExperience(Player player) {
         int totalExperience = getTotalExperience(player);
         syncExperience(player, totalExperience);
 
         return totalExperience;
     }
 
-    public static int getTotalExperience(PlayerEntity player) {
+    public static int getTotalExperience(Player player) {
         int experienceLevel = player.experienceLevel;
         int experienceFromFullLevels = 0;
 
@@ -39,7 +39,7 @@ public class PlayerUtils {
         }
 
         //calculate the last level, which is partial
-        float nextLevelExperience = player.getNextLevelExperience();
+        float nextLevelExperience = player.getXpNeededForNextLevel();
         nextLevelExperience *= player.experienceProgress;
         experienceFromFullLevels += (int) nextLevelExperience;
 
@@ -51,10 +51,10 @@ public class PlayerUtils {
 
     //supports negative and positive operations
     //PlayerEntity#experience only supports positive
-    public static void modifyExperience(PlayerEntity player, int experience) {
+    public static void modifyExperience(Player player, int experience) {
 
-        player.addScore(Math.abs(experience));
-        player.totalExperience = MathHelper.clamp(player.totalExperience + experience, 0, Integer.MAX_VALUE);
+        player.increaseScore(Math.abs(experience));
+        player.totalExperience = Mth.clamp(player.totalExperience + experience, 0, Integer.MAX_VALUE);
 
         //recalculate player level and experience progress
         int playerLevel = 0;
@@ -69,8 +69,8 @@ public class PlayerUtils {
         player.experienceLevel = playerLevel;
         player.experienceProgress = (float) countExperience / (float) getExperienceNeededForLevel(playerLevel);
 
-        if (player instanceof ServerPlayerEntity serverPlayer) {
-            serverPlayer.addExperience(0);
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.giveExperiencePoints(0);
         }
     }
 

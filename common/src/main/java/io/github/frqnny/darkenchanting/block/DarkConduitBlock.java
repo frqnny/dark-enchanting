@@ -1,26 +1,26 @@
 package io.github.frqnny.darkenchanting.block;
 
 import io.github.frqnny.darkenchanting.DarkEnchanting;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.TorchBlock;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.particle.SimpleParticleType;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.TorchBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class DarkConduitBlock extends TorchBlock {
     public static final Identifier ID = DarkEnchanting.id("dark_conduit");
 
-    public DarkConduitBlock(SimpleParticleType particle, Settings settings) {
+    public DarkConduitBlock(SimpleParticleType particle, Properties settings) {
         super(particle, settings);
 
     }
 
     @Override
-    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+    public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
         if (DarkEnchanting.CONFIG.hasFancyShrineParticle) {
             int i = pos.getX();
             int j = pos.getY();
@@ -28,14 +28,14 @@ public class DarkConduitBlock extends TorchBlock {
             double d = (double) i + random.nextDouble();
             double e = (double) j + 0.7D;
             double f = (double) k + random.nextDouble();
-            world.addParticleClient(ParticleTypes.FALLING_OBSIDIAN_TEAR, d, e, f, 0.0D, 0.0D, 0.0D);
-            BlockPos.Mutable mutable = new BlockPos.Mutable();
+            world.addParticle(ParticleTypes.FALLING_OBSIDIAN_TEAR, d, e, f, 0.0D, 0.0D, 0.0D);
+            BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
 
             for (int l = 0; l < 5; ++l) {
-                mutable.set(i + MathHelper.nextInt(random, -4, 4), j - random.nextInt(5), k + MathHelper.nextInt(random, -4, 4));
+                mutable.set(i + Mth.nextInt(random, -4, 4), j - random.nextInt(5), k + Mth.nextInt(random, -4, 4));
                 BlockState blockState = world.getBlockState(mutable);
-                if (!blockState.isFullCube(world, mutable)) {
-                    world.addParticleClient(ParticleTypes.ENCHANT, (double) mutable.getX() + random.nextDouble(), (double) mutable.getY() + random.nextDouble(), (double) mutable.getZ() + random.nextDouble(), 0.0D, 0.0D, 0.0D);
+                if (!blockState.isCollisionShapeFullBlock(world, mutable)) {
+                    world.addParticle(ParticleTypes.ENCHANT, (double) mutable.getX() + random.nextDouble(), (double) mutable.getY() + random.nextDouble(), (double) mutable.getZ() + random.nextDouble(), 0.0D, 0.0D, 0.0D);
                 }
             }
         }

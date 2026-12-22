@@ -6,7 +6,7 @@ import dev.architectury.registry.registries.RegistrarManager;
 import io.github.frqnny.darkenchanting.config.DarkEnchantingConfig;
 import io.github.frqnny.darkenchanting.init.*;
 import io.github.frqnny.omegaconfig.OmegaConfig;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,7 +17,7 @@ public final class DarkEnchanting {
     public static Supplier<RegistrarManager> MANAGER;
 
     public static Identifier id(String path) {
-        return Identifier.of(MOD_ID, path);
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
     public static void init() {

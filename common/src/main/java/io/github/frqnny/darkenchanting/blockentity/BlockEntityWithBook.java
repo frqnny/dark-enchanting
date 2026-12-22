@@ -1,16 +1,16 @@
 package io.github.frqnny.darkenchanting.blockentity;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class BlockEntityWithBook extends BlockEntity {
-    private static final Random RANDOM = Random.create();
+    private static final RandomSource RANDOM = RandomSource.create();
     public int ticks;
     public float nextPageAngle;
     public float pageAngle;
@@ -26,14 +26,14 @@ public class BlockEntityWithBook extends BlockEntity {
         super(t, pos, state);
     }
 
-    public static void tick(World world, BlockPos pos, BlockState state, DarkEnchanterBlockEntity be) {
+    public static void tick(Level world, BlockPos pos, BlockState state, DarkEnchanterBlockEntity be) {
         be.pageTurningSpeed = be.nextPageTurningSpeed;
         be.bookRotationPrev = be.bookRotation;
-        PlayerEntity player = world.getClosestPlayer((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D, 3.0D, false);
+        Player player = world.getNearestPlayer((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D, 3.0D, false);
         if (player != null) {
             double d = player.getX() - ((double) pos.getX() + 0.5D);
             double e = player.getZ() - ((double) pos.getZ() + 0.5D);
-            be.offset = (float) MathHelper.atan2(e, d);
+            be.offset = (float) Mth.atan2(e, d);
             be.nextPageTurningSpeed += 0.1F;
             if (be.nextPageTurningSpeed < 0.5F || RANDOM.nextInt(40) == 0) {
                 float f = be.flipRandom;
@@ -74,11 +74,11 @@ public class BlockEntityWithBook extends BlockEntity {
         }
 
         be.bookRotation += g * 0.4F;
-        be.nextPageTurningSpeed = MathHelper.clamp(be.nextPageTurningSpeed, 0.0F, 1.0F);
+        be.nextPageTurningSpeed = Mth.clamp(be.nextPageTurningSpeed, 0.0F, 1.0F);
         ++be.ticks;
         be.pageAngle = be.nextPageAngle;
         float h = (be.flipRandom - be.nextPageAngle) * 0.4F;
-        h = MathHelper.clamp(h, -0.2F, 0.2F);
+        h = Mth.clamp(h, -0.2F, 0.2F);
         be.flipTurn += (h - be.flipTurn) * 0.9F;
         be.nextPageAngle += be.flipTurn;
     }

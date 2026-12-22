@@ -21,7 +21,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "darkenchanting:table_upgrade"
+        "recipes": "darkenchanting:table_upgrade"
       }
     }
   },

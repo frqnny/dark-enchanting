@@ -3,21 +3,21 @@ package io.github.frqnny.darkenchanting.screen;
 import io.github.frqnny.darkenchanting.blockentity.inventory.DarkEnchanterInventory;
 import io.github.frqnny.darkenchanting.init.ModBlocks;
 import io.github.frqnny.darkenchanting.init.ModGUIs;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.screen.ScreenHandlerContext;
-import net.minecraft.screen.slot.Slot;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
-public class DarkEnchanterScreenHandler extends ScreenHandler {
+public class DarkEnchanterScreenHandler extends AbstractContainerMenu {
     public final DarkEnchanterInventory inv = new DarkEnchanterInventory(this);
-    protected final PlayerInventory playerInventory;
-    private final ScreenHandlerContext context;
+    protected final Inventory playerInventory;
+    private final ContainerLevelAccess context;
     private boolean stackUpdate = false;
 
-    public DarkEnchanterScreenHandler(int syncId, PlayerInventory playerInventory, ScreenHandlerContext context) {
+    public DarkEnchanterScreenHandler(int syncId, Inventory playerInventory, ContainerLevelAccess context) {
         super(ModGUIs.DARK_ENCHANTER, syncId);
         this.context = context;
         this.playerInventory = playerInventory;
@@ -25,7 +25,7 @@ public class DarkEnchanterScreenHandler extends ScreenHandler {
         //enchantment slot
         this.addSlot(new Slot(this.inv, 0, 17, 47) {
             @Override
-            public int getMaxItemCount() {
+            public int getMaxStackSize() {
                 return 1;
             }
         });
@@ -48,50 +48,50 @@ public class DarkEnchanterScreenHandler extends ScreenHandler {
 
 
     @Override
-    public ItemStack quickMove(PlayerEntity player, int slotIndex) {
+    public ItemStack quickMoveStack(Player player, int slotIndex) {
         ItemStack itemStack = ItemStack.EMPTY;
         Slot slot = this.slots.get(slotIndex);
-        if (slot.hasStack()) {
-            ItemStack itemStack2 = slot.getStack();
+        if (slot.hasItem()) {
+            ItemStack itemStack2 = slot.getItem();
             itemStack = itemStack2.copy();
             if (slotIndex == 0) {
-                if (!this.insertItem(itemStack2, 1, 37, true)) {
+                if (!this.moveItemStackTo(itemStack2, 1, 37, true)) {
                     return ItemStack.EMPTY;
                 }
             } else {
-                if (this.slots.getFirst().hasStack() || !this.slots.getFirst().canInsert(itemStack2)) {
+                if (this.slots.getFirst().hasItem() || !this.slots.getFirst().mayPlace(itemStack2)) {
                     return ItemStack.EMPTY;
                 }
 
                 ItemStack itemStack3 = itemStack2.copyWithCount(1);
-                itemStack2.decrement(1);
-                this.slots.getFirst().setStack(itemStack3);
+                itemStack2.shrink(1);
+                this.slots.getFirst().setByPlayer(itemStack3);
             }
 
             if (itemStack2.isEmpty()) {
-                slot.setStack(ItemStack.EMPTY);
+                slot.setByPlayer(ItemStack.EMPTY);
             } else {
-                slot.markDirty();
+                slot.setChanged();
             }
 
             if (itemStack2.getCount() == itemStack.getCount()) {
                 return ItemStack.EMPTY;
             }
 
-            slot.onTakeItem(player, itemStack2);
+            slot.onTake(player, itemStack2);
         }
 
         return itemStack;
     }
 
     @Override
-    public boolean canUse(PlayerEntity player) {
-        return ScreenHandler.canUse(this.context, player, ModBlocks.DARK_ENCHANTER.get());
+    public boolean stillValid(Player player) {
+        return AbstractContainerMenu.stillValid(this.context, player, ModBlocks.DARK_ENCHANTER.get());
     }
 
     public BlockPos getPos() {
-        var position = context.get((world, pos) -> pos);
-        return position.orElse(BlockPos.ORIGIN);
+        var position = context.evaluate((world, pos) -> pos);
+        return position.orElse(BlockPos.ZERO);
     }
 
 
@@ -113,8 +113,8 @@ public class DarkEnchanterScreenHandler extends ScreenHandler {
     }
 
     @Override
-    public void onClosed(PlayerEntity player) {
-        super.onClosed(player);
-        this.context.run((world, pos) -> this.dropInventory(player, this.inv));
+    public void removed(Player player) {
+        super.removed(player);
+        this.context.execute((world, pos) -> this.clearContainer(player, this.inv));
     }
 }

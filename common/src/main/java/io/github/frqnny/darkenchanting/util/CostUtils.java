@@ -4,20 +4,20 @@ import io.github.frqnny.darkenchanting.DarkEnchanting;
 import io.github.frqnny.darkenchanting.config.ConfigEnchantment;
 import io.github.frqnny.darkenchanting.config.DarkEnchantingConfig;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.world.World;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.Level;
 
 import java.util.Optional;
 
 public class CostUtils {
 
-    public static int getExperienceCost(World world, Object2IntMap<RegistryEntry<Enchantment>> enchantmentsToApply, Object2IntMap<RegistryEntry<Enchantment>> stackEnchantments) {
+    public static int getExperienceCost(Level world, Object2IntMap<Holder<Enchantment>> enchantmentsToApply, Object2IntMap<Holder<Enchantment>> stackEnchantments) {
         float totalCost = 0;
 
         for (var entry : enchantmentsToApply.object2IntEntrySet()) {
-            RegistryEntry<Enchantment> registryEntry = entry.getKey();
+            Holder<Enchantment> registryEntry = entry.getKey();
             Enchantment enchantment = registryEntry.value();
             int power = entry.getIntValue();
             int powerOnStack = stackEnchantments.getInt(registryEntry);
@@ -49,7 +49,7 @@ public class CostUtils {
         return Math.round(totalCost);
     }
 
-    public static float getEnchantmentCost(World world, Enchantment enchantment, int power, boolean takingOff) {
+    public static float getEnchantmentCost(Level world, Enchantment enchantment, int power, boolean takingOff) {
         DarkEnchantingConfig config = DarkEnchanting.CONFIG;
 
         float cost = config.baseExperienceCost;
@@ -73,13 +73,13 @@ public class CostUtils {
         Optional<ConfigEnchantment> configEnchantmentOptional = ConfigEnchantment.getConfigEnchantmentFor(world, enchantment);
         if (configEnchantmentOptional.isPresent()) {
             ConfigEnchantment configEnchantment = configEnchantmentOptional.get();
-            if (!configEnchantment.activated) {
+            if (!configEnchantment.activated()) {
                 return Integer.MIN_VALUE;
             }
 
-            cost *= configEnchantment.personalFactor;
+            cost *= configEnchantment.personalFactor();
             if (takingOff) {
-                cost *= configEnchantment.personalReceiveFactor;
+                cost *= configEnchantment.personalReceiveFactor();
             }
 
         }
@@ -94,7 +94,7 @@ public class CostUtils {
         boolean damaged = stack.isDamaged();
         if (damaged) {
             //Cost is initially XP amount
-            cost += stack.getDamage();
+            cost += stack.getDamageValue();
             cost *= DarkEnchanting.CONFIG.repairFactor;
         }
         return damaged ? Math.round(Math.max(1.0F, cost)) : 0;

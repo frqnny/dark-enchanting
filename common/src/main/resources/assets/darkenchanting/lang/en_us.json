@@ -8,5 +8,22 @@
   "item.darkenchanting.table_upgrade": "Table Upgrade",
   "message.darkenchanting.table_upgrade": "You need to shift right-click a vanilla Enchantment Table for this to work!",
   "tag.enchantment.darkenchanting.disabled": "Disabled Enchantments",
-  "tag.block.darkenchanting.crying_obsidian": "Crying Obsidian Blocks"
+  "tag.block.darkenchanting.crying_obsidian": "Crying Obsidian Blocks",
+  "message.darkenchanting.rejected.enchant": "The server rejected your enchantment request. %s",
+  "message.darkenchanting.rejected.repair": "The server rejected your repair request. %s",
+  "message.darkenchanting.operator": "[Dark Enchanting] %s sent an invalid packet. %s This could indicate cheating. If you suspect a mod issue instead, please contact the Dark Enchanting developer.",
+  "message.darkenchanting.reason.closed": "The original Dark Enchanter menu is no longer open.",
+  "message.darkenchanting.reason.stale": "Your inventory changed. Check the item and try again.",
+  "message.darkenchanting.reason.table": "The Dark Enchanter is missing or out of reach.",
+  "message.darkenchanting.reason.item": "Place one eligible item in the Dark Enchanter.",
+  "message.darkenchanting.reason.no_change": "No enchantments would change.",
+  "message.darkenchanting.reason.undamaged": "This item does not need repair.",
+  "message.darkenchanting.reason.xp": "You do not have enough XP at the current price.",
+  "message.darkenchanting.reason.cost": "The server could not calculate a valid XP cost.",
+  "message.darkenchanting.reason.position": "The requested table does not match the open menu.",
+  "message.darkenchanting.reason.level": "An enchantment level is outside the allowed range.",
+  "message.darkenchanting.reason.disabled": "The server has disabled one of the selected enchantments.",
+  "message.darkenchanting.reason.unsupported": "One of the selected enchantments cannot be applied to this item.",
+  "message.darkenchanting.reason.conflict": "The selected enchantments are incompatible.",
+  "message.darkenchanting.reason.unknown": "The server does not recognize an enchantment."
 }

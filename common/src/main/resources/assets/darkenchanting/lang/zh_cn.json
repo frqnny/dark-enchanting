@@ -4,5 +4,22 @@
   "block.darkenchanting.dark_conduit": "暗黑支柱",
   "block.darkenchanting.wall_dark_conduit": "暗黑支柱",
   "item.darkenchanting.table_upgrade": "附魔台升级",
-  "message.darkenchanting.table_upgrade": "你需要按住Shift+右键一个原版附魔台来升级！"
+  "message.darkenchanting.table_upgrade": "你需要按住Shift+右键一个原版附魔台来升级！",
+  "message.darkenchanting.rejected.enchant": "服务器拒绝了你的附魔请求。%s",
+  "message.darkenchanting.rejected.repair": "服务器拒绝了你的修复请求。%s",
+  "message.darkenchanting.operator": "[Dark Enchanting] 玩家 %s 发送了无效数据包。%s 这可能是作弊行为。如果并非作弊，请联系 Dark Enchanting 开发者。",
+  "message.darkenchanting.reason.closed": "原来的暗黑附魔台界面已关闭。",
+  "message.darkenchanting.reason.stale": "物品栏已发生变化，请检查物品后重试。",
+  "message.darkenchanting.reason.table": "暗黑附魔台不存在或距离太远。",
+  "message.darkenchanting.reason.item": "请在暗黑附魔台中放入一件符合要求的物品。",
+  "message.darkenchanting.reason.no_change": "附魔没有变化。",
+  "message.darkenchanting.reason.undamaged": "此物品无需修复。",
+  "message.darkenchanting.reason.xp": "你的经验不足以支付当前费用。",
+  "message.darkenchanting.reason.cost": "服务器无法计算有效的经验费用。",
+  "message.darkenchanting.reason.position": "请求中的附魔台与当前界面不符。",
+  "message.darkenchanting.reason.level": "附魔等级超出允许范围。",
+  "message.darkenchanting.reason.disabled": "服务器禁用了所选附魔中的某一项。",
+  "message.darkenchanting.reason.unsupported": "部分所选附魔无法应用于此物品。",
+  "message.darkenchanting.reason.conflict": "所选附魔互不兼容。",
+  "message.darkenchanting.reason.unknown": "服务器无法识别某项附魔。"
 }

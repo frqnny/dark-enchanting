@@ -3,30 +3,34 @@ package io.github.frqnny.darkenchanting.network;
 import io.github.frqnny.darkenchanting.DarkEnchanting;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.enchantment.Enchantment;
 
-public record EnchantPacket(BlockPos pos,
-                            Object2IntMap<RegistryEntry<Enchantment>> enchantments) implements CustomPayload {
+public record EnchantPacket(int menuId, int stateId, BlockPos pos,
+                            Object2IntMap<Holder<Enchantment>> enchantments) implements CustomPacketPayload {
     public static final Identifier APPLY_ENCHANTMENTS = DarkEnchanting.id("apply_enchantments");
-    public static final CustomPayload.Id<EnchantPacket> PACKET_ID = new CustomPayload.Id<>(APPLY_ENCHANTMENTS);
+    public static final CustomPacketPayload.Type<EnchantPacket> PACKET_ID = new CustomPacketPayload.Type<>(APPLY_ENCHANTMENTS);
 
-    private static final PacketCodec<RegistryByteBuf, Object2IntMap<RegistryEntry<Enchantment>>> ENCHANTMENTS = PacketCodecs.map(Object2IntOpenHashMap::new, PacketCodecs.registryEntry(RegistryKeys.ENCHANTMENT), PacketCodecs.VAR_INT);
-    public static final PacketCodec<RegistryByteBuf, EnchantPacket> PACKET_CODEC = PacketCodec.tuple(
-            BlockPos.PACKET_CODEC, EnchantPacket::pos,
+    private static final StreamCodec<RegistryFriendlyByteBuf, Object2IntMap<Holder<Enchantment>>> ENCHANTMENTS =
+            ByteBufCodecs.map(Object2IntOpenHashMap::new, ByteBufCodecs.holderRegistry(Registries.ENCHANTMENT),
+                    ByteBufCodecs.VAR_INT, 1024);
+    public static final StreamCodec<RegistryFriendlyByteBuf, EnchantPacket> PACKET_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, EnchantPacket::menuId,
+            ByteBufCodecs.VAR_INT, EnchantPacket::stateId,
+            BlockPos.STREAM_CODEC, EnchantPacket::pos,
             ENCHANTMENTS, EnchantPacket::enchantments,
             EnchantPacket::new
     );
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return PACKET_ID;
     }
 }

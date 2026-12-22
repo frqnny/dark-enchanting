@@ -1,61 +1,68 @@
 package io.github.frqnny.darkenchanting.client.renderer;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import io.github.frqnny.darkenchanting.DarkEnchanting;
 import io.github.frqnny.darkenchanting.blockentity.DarkEnchanterBlockEntity;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.block.entity.BlockEntityRenderer;
-import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
-import net.minecraft.client.render.entity.model.BookModel;
-import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.texture.SpriteAtlasTexture;
-import net.minecraft.client.util.SpriteIdentifier;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.object.book.BookModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.EnchantTableRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
-@Environment(EnvType.CLIENT)
-public class DarkEnchanterBlockEntityRenderer implements BlockEntityRenderer<DarkEnchanterBlockEntity> {
-    public static final Identifier BOOK_ID = DarkEnchanting.id("entity/book1");
-    private static final SpriteIdentifier BOOK_TEX = new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, BOOK_ID);
+public class DarkEnchanterBlockEntityRenderer implements BlockEntityRenderer<DarkEnchanterBlockEntity, EnchantTableRenderState> {
+    private static final SpriteId BOOK_TEX = new SpriteId(TextureAtlas.LOCATION_BLOCKS, DarkEnchanting.id("entity/book1"));
     private final BookModel book;
+    private final SpriteGetter sprites;
 
-    public DarkEnchanterBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this.book = new BookModel(ctx.getLayerModelPart(EntityModelLayers.BOOK));
+    public DarkEnchanterBlockEntityRenderer(BlockEntityRendererProvider.Context ctx) {
+        book = new BookModel(ctx.bakeLayer(ModelLayers.BOOK));
+        sprites = ctx.sprites();
     }
 
     @Override
-    public void render(DarkEnchanterBlockEntity blockEntity, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Vec3d cameraPos) {
-        matrices.push();
-        matrices.translate(0.5D, 0.75D, 0.5D);
-        float partialTicks = (float) blockEntity.ticks + tickDelta;
-        matrices.translate(0.0D, (0.1F + MathHelper.sin(partialTicks * 0.1F) * 0.01F), 0.0D);
-
-        float bookRotationChange = blockEntity.bookRotation - blockEntity.bookRotationPrev;
-        while (bookRotationChange >= Math.PI) {
-            bookRotationChange -= (float) (Math.PI * 2);
-        }
-
-        while (bookRotationChange < -Math.PI) {
-            bookRotationChange += (float) (Math.PI * 2);
-        }
-
-        float newBookRotation = blockEntity.bookRotationPrev + bookRotationChange * tickDelta;
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotation(-newBookRotation));
-        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(80.0F));
-        float newPageAngle = MathHelper.lerp(tickDelta, blockEntity.pageAngle, blockEntity.nextPageAngle);
-        float leftFlipAmount = MathHelper.fractionalPart(newPageAngle + 0.25F) * 1.6F - 0.3F;
-        float rightFlipAmount = MathHelper.fractionalPart(newPageAngle + 0.75F) * 1.6F - 0.3F;
-        float newPageTurningSpeed = MathHelper.lerp(tickDelta, blockEntity.pageTurningSpeed, blockEntity.nextPageTurningSpeed);
-        this.book.setPageAngles(partialTicks, MathHelper.clamp(leftFlipAmount, 0.0F, 1.0F), MathHelper.clamp(rightFlipAmount, 0.0F, 1.0F), newPageTurningSpeed);
-        VertexConsumer vertexConsumer = BOOK_TEX.getVertexConsumer(vertexConsumers, RenderLayer::getEntitySolid);
-        this.book.render(matrices, vertexConsumer, light, overlay, -1);
-        matrices.pop();
+    public EnchantTableRenderState createRenderState() {
+        return new EnchantTableRenderState();
     }
 
+    @Override
+    public void extractRenderState(DarkEnchanterBlockEntity entity, EnchantTableRenderState state, float delta,
+                                   Vec3 cameraPos, ModelFeatureRenderer.CrumblingOverlay overlay) {
+        BlockEntityRenderer.super.extractRenderState(entity, state, delta, cameraPos, overlay);
+        state.time = entity.ticks + delta;
+        state.flip = Mth.lerp(delta, entity.pageAngle, entity.nextPageAngle);
+        state.open = Mth.lerp(delta, entity.pageTurningSpeed, entity.nextPageTurningSpeed);
+        float rotation = entity.bookRotation - entity.bookRotationPrev;
+        while (rotation >= Math.PI) rotation -= Mth.TWO_PI;
+        while (rotation < -Math.PI) rotation += Mth.TWO_PI;
+        state.yRot = entity.bookRotationPrev + rotation * delta;
+    }
+
+    @Override
+    public void submit(EnchantTableRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        pose.pushPose();
+        pose.translate(0.5F, 0.75F, 0.5F);
+        pose.translate(0.0F, 0.1F + Mth.sin(state.time * 0.1F) * 0.01F, 0.0F);
+        pose.rotate(Axis.YP, -state.yRot);
+        pose.rotateDegrees(Axis.ZP, 80.0F);
+        float left = Mth.frac(state.flip + 0.25F) * 1.6F - 0.3F;
+        float right = Mth.frac(state.flip + 0.75F) * 1.6F - 0.3F;
+        BookModel.State animation = BookModel.State.forAnimation(state.time,
+                Mth.clamp(left, 0.0F, 1.0F), Mth.clamp(right, 0.0F, 1.0F), state.open);
+        collector.submitModel(book, animation, pose, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, BOOK_TEX, sprites, 0);
+        if (state.breakProgress != null) {
+            collector.order(1).submitCrumblingOverlay(book, animation, pose, BOOK_TEX.renderType(book.renderType()),
+                    state.lightCoords, OverlayTexture.NO_OVERLAY, -1, state.breakProgress);
+        }
+        pose.popPose();
+    }
 }

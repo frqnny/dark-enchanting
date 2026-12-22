@@ -2,43 +2,43 @@ package io.github.frqnny.darkenchanting.item;
 
 import io.github.frqnny.darkenchanting.DarkEnchanting;
 import io.github.frqnny.darkenchanting.init.ModBlocks;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemUsageContext;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class TableUpgradeItem extends Item {
     public static final Identifier ID = DarkEnchanting.id("table_upgrade");
 
-    public TableUpgradeItem(Settings settings) {
+    public TableUpgradeItem(Properties settings) {
         super(settings);
     }
 
     @Override
-    public ActionResult useOnBlock(ItemUsageContext context) {
-        World world = context.getWorld();
-        BlockPos pos = context.getBlockPos();
+    public InteractionResult useOn(UseOnContext context) {
+        Level world = context.getLevel();
+        BlockPos pos = context.getClickedPos();
         BlockState state = world.getBlockState(pos);
-        if (state.isOf(Blocks.ENCHANTING_TABLE)) {
-            world.setBlockState(pos, ModBlocks.DARK_ENCHANTER.get().getDefaultState());
-            context.getStack().decrement(1);
-            return ActionResult.SUCCESS;
+        if (state.is(Blocks.ENCHANTING_TABLE)) {
+            world.setBlockAndUpdate(pos, ModBlocks.DARK_ENCHANTER.get().defaultBlockState());
+            context.getItemInHand().shrink(1);
+            return InteractionResult.SUCCESS;
         } else if (context.getPlayer() != null) {
-            context.getPlayer().sendMessage(Text.translatable("message.darkenchanting.table_upgrade"), true);
+            context.getPlayer().sendOverlayMessage(Component.translatable("message.darkenchanting.table_upgrade"));
         }
-        return ActionResult.PASS;
+        return InteractionResult.PASS;
     }
 
     @Override
-    public ActionResult use(World world, PlayerEntity user, Hand hand) {
-        user.sendMessage(Text.translatable("message.darkenchanting.table_upgrade"), true);
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
+        user.sendOverlayMessage(Component.translatable("message.darkenchanting.table_upgrade"));
         return super.use(world, user, hand);
     }
 }

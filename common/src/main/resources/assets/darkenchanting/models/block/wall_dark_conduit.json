@@ -2,6 +2,7 @@
   "render_type": "cutout",
   "ambientocclusion": false,
   "textures": {
+    "particle": "darkenchanting:block/dark_torch_base",
     "1": "darkenchanting:block/dark_flame",
     "2": "darkenchanting:block/dark_torch_base"
   },

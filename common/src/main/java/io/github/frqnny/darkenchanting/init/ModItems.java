@@ -7,39 +7,35 @@ import io.github.frqnny.darkenchanting.DarkEnchanting;
 import io.github.frqnny.darkenchanting.block.DarkConduitBlock;
 import io.github.frqnny.darkenchanting.block.DarkEnchanterBlock;
 import io.github.frqnny.darkenchanting.item.TableUpgradeItem;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.VerticallyAttachableBlockItem;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.Rarity;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.*;
 
 public class ModItems {
-    public static RegistrySupplier<ItemGroup> GROUP;
+    public static RegistrySupplier<CreativeModeTab> GROUP;
     public static RegistrySupplier<Item> DARK_ENCHANTER_BLOCK;
 
     public static void init() {
-        Registrar<ItemGroup> itemGroups = DarkEnchanting.MANAGER.get().get(RegistryKeys.ITEM_GROUP);
+        Registrar<CreativeModeTab> itemGroups = DarkEnchanting.MANAGER.get().get(Registries.CREATIVE_MODE_TAB);
         GROUP = itemGroups.register(DarkEnchanting.id("dark_enchanting"), () -> CreativeTabRegistry.create(
-                Text.translatable("itemGroup.darkenchanting.dark_enchanting_group"),
-                () -> DARK_ENCHANTER_BLOCK.get().getDefaultStack()
+                Component.translatable("itemGroup.darkenchanting.dark_enchanting_group"),
+                () -> DARK_ENCHANTER_BLOCK.get().getDefaultInstance()
         ));
-        Registrar<Item> items = DarkEnchanting.MANAGER.get().get(RegistryKeys.ITEM);
+        Registrar<Item> items = DarkEnchanting.MANAGER.get().get(Registries.ITEM);
         DARK_ENCHANTER_BLOCK = items.register(DarkEnchanterBlock.ID, () ->
-                new BlockItem(ModBlocks.DARK_ENCHANTER.get(), new Item.Settings().arch$tab(GROUP).registryKey(getKey(DarkEnchanterBlock.ID))));
+                new BlockItem(ModBlocks.DARK_ENCHANTER.get(), new Item.Properties().arch$tab(GROUP).setId(getKey(DarkEnchanterBlock.ID))));
         items.register(DarkConduitBlock.ID, () ->
-                new VerticallyAttachableBlockItem(ModBlocks.DARK_TORCH.get(), ModBlocks.DARK_TORCH_WALL.get(), Direction.DOWN, new Item.Settings().arch$tab(GROUP).registryKey(getKey(DarkConduitBlock.ID))));
+                new StandingAndWallBlockItem(ModBlocks.DARK_TORCH.get(), ModBlocks.DARK_TORCH_WALL.get(), Direction.DOWN, new Item.Properties().arch$tab(GROUP).setId(getKey(DarkConduitBlock.ID))));
         items.register(TableUpgradeItem.ID, () ->
-                new TableUpgradeItem(new Item.Settings().arch$tab(GROUP).maxCount(1).rarity(Rarity.EPIC).registryKey(getKey(TableUpgradeItem.ID))));
+                new TableUpgradeItem(new Item.Properties().arch$tab(GROUP).stacksTo(1).rarity(Rarity.EPIC).setId(getKey(TableUpgradeItem.ID))));
 
     }
 
 
-    private static RegistryKey<Item> getKey(Identifier identifier) {
-        return RegistryKey.of(RegistryKeys.ITEM, identifier);
+    private static ResourceKey<Item> getKey(Identifier identifier) {
+        return ResourceKey.create(Registries.ITEM, identifier);
     }
 }

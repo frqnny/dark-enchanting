@@ -1,64 +1,95 @@
 package io.github.frqnny.darkenchanting.util;
 
+import io.github.frqnny.darkenchanting.config.ConfigEnchantment;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.ItemEnchantmentsComponent;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 public class EnchantingUtils {
-    public static boolean applyEnchantXP(PlayerEntity player, Object2IntMap<RegistryEntry<Enchantment>> enchantmentsToApply, Object2IntMap<RegistryEntry<Enchantment>> enchantmentsOnStack, double discount) {
-        int totalExperience = PlayerUtils.syncAndGetTotalExperience(player);
-        int xpCost = BookcaseUtils.applyDiscount(CostUtils.getExperienceCost(player.getWorld(), enchantmentsToApply, enchantmentsOnStack), discount);
-
-        boolean canApplyXp = totalExperience >= xpCost || player.isCreative();
-        if (canApplyXp) {
-            PlayerUtils.modifyExperience(player, -xpCost);
-        }
-
-        return canApplyXp;
+    private static boolean disabled(Level level, Enchantment enchantment) {
+        return TagUtils.isEnchantmentDisabled(level, enchantment)
+                || ConfigEnchantment.getConfigEnchantmentFor(level, enchantment).filter(config -> !config.activated()).isPresent();
     }
 
-    public static boolean applyRepairXP(PlayerEntity player, ItemStack stack, double discount) {
-        int totalExperience = PlayerUtils.syncAndGetTotalExperience(player);
-        int xpCost = BookcaseUtils.applyDiscount(CostUtils.getRepairCost(stack), discount);
-
-        boolean canApplyXp = totalExperience >= xpCost || player.isCreative();
-        if (canApplyXp) {
-            PlayerUtils.modifyExperience(player, -xpCost);
-        }
-
-        return canApplyXp;
+    public static boolean canEdit(Level level, ItemStack stack, Enchantment enchantment) {
+        return !disabled(level, enchantment) && enchantment.getMaxLevel() >= 1 && enchantment.canEnchant(stack);
     }
 
-    public static void set(Object2IntMap<RegistryEntry<Enchantment>> enchantments, ItemStack stack) {
-        stack.set(DataComponentTypes.ENCHANTMENTS, ItemEnchantmentsComponent.DEFAULT);
-
-        for (var entry : enchantments.object2IntEntrySet()) {
-            RegistryEntry<Enchantment> enchantment = entry.getKey();
-            if (enchantment != null) {
-                int level = entry.getIntValue();
-                if (level <= 0 || level > enchantment.value().getMaxLevel()) {
-                    continue;
-                }
-                stack.addEnchantment(enchantment, level);
+    public static boolean compatible(Holder<Enchantment> candidate, Object2IntMap<Holder<Enchantment>> proposed) {
+        for (var entry : proposed.object2IntEntrySet()) {
+            if (entry.getIntValue() > 0 && !candidate.equals(entry.getKey())
+                    && !Enchantment.areCompatible(candidate, entry.getKey())) {
+                return false;
             }
         }
-
+        return true;
     }
 
-    public static Object2IntMap<RegistryEntry<Enchantment>> getEnchantmentMap(ItemStack stack) {
-        Object2IntMap<RegistryEntry<Enchantment>> enchantments = new Object2IntOpenHashMap<>();
-        var stackEnchantments = stack.getEnchantments().getEnchantmentEntries();
+    // Only explicit changes are editable. Omitted or unchanged enchantments survive, including legacy levels.
+    @Nullable
+    public static Failure validate(Level level, ItemStack stack, Object2IntMap<Holder<Enchantment>> requested,
+                                   Object2IntMap<Holder<Enchantment>> current) {
+        var registry = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var proposed = new Object2IntOpenHashMap<>(current);
+        boolean changed = false;
+        for (var entry : requested.object2IntEntrySet()) {
+            var holder = entry.getKey();
+            int target = entry.getIntValue();
+            if (holder.unwrapKey().flatMap(registry::get).orElse(null) != holder) return Failure.UNKNOWN;
+            if (target == current.getInt(holder)) continue;
+            var enchantment = holder.value();
+            if (target < 0 || target > Math.min(255, enchantment.getMaxLevel())
+                    || (target > 0 && target < enchantment.getMinLevel())) return Failure.LEVEL;
+            if (disabled(level, enchantment)) return Failure.DISABLED;
+            if (!enchantment.canEnchant(stack)) return Failure.UNSUPPORTED;
+            proposed.put(holder, target);
+            changed = true;
+        }
+        if (!changed) return Failure.NO_CHANGE;
+
+        // Check after all removals so replacing mutually exclusive enchantments works in either order.
+        for (var entry : requested.object2IntEntrySet()) {
+            if (entry.getIntValue() > 0 && entry.getIntValue() != current.getInt(entry.getKey())
+                    && !compatible(entry.getKey(), proposed)) return Failure.CONFLICT;
+        }
+        return null;
+    }
+
+    public static void applyChanges(ItemStack result, Object2IntMap<Holder<Enchantment>> requested) {
+        var updated = new ItemEnchantments.Mutable(result.getEnchantments());
+        for (var entry : requested.object2IntEntrySet()) {
+            if (result.getEnchantments().getLevel(entry.getKey()) != entry.getIntValue()) {
+                updated.set(entry.getKey(), entry.getIntValue());
+            }
+        }
+        result.set(DataComponents.ENCHANTMENTS, updated.toImmutable());
+    }
+
+    public static Object2IntMap<Holder<Enchantment>> getEnchantmentMap(ItemStack stack) {
+        Object2IntMap<Holder<Enchantment>> enchantments = new Object2IntOpenHashMap<>();
+        var stackEnchantments = stack.getEnchantments().entrySet();
         for (var entry : stackEnchantments) {
             enchantments.put(entry.getKey(), entry.getIntValue());
         }
         return enchantments;
     }
 
+    public enum Failure {
+        CLOSED, STALE, TABLE, ITEM, NO_CHANGE, UNDAMAGED, XP, COST,
+        POSITION, LEVEL, DISABLED, UNSUPPORTED, CONFLICT, UNKNOWN;
 
+        public boolean suspicious() {
+            return switch (this) {
+                case POSITION, LEVEL, DISABLED, UNSUPPORTED, CONFLICT, UNKNOWN -> true;
+                default -> false;
+            };
+        }
+    }
 }
-

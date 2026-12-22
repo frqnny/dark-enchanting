@@ -1,14 +1,14 @@
 package io.github.frqnny.darkenchanting.client;
 
-import dev.architectury.registry.client.rendering.RenderTypeRegistry;
+import dev.architectury.registry.client.rendering.BlockEntityRendererRegistry;
+import io.github.frqnny.darkenchanting.client.renderer.DarkEnchanterBlockEntityRenderer;
 import io.github.frqnny.darkenchanting.init.ModBlocks;
 import net.fabricmc.api.ClientModInitializer;
-import net.minecraft.client.render.BlockRenderLayer;
 
 public final class DarkEnchantingFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        BlockEntityRendererRegistry.register(ModBlocks.DE_BLOCK_ENTITY.get(), DarkEnchanterBlockEntityRenderer::new);
         DarkEnchantingClient.init();
-        RenderTypeRegistry.register(BlockRenderLayer.CUTOUT, ModBlocks.DARK_TORCH_WALL.get(), ModBlocks.DARK_TORCH.get());
     }
 }

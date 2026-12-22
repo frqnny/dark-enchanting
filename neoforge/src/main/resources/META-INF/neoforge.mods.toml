@@ -11,25 +11,32 @@ authors = "Frqnny"
 description = '''
 Control your enchantments, at a price!
 '''
-logoFile = "icon.png"
+iconFile = "assets/darkenchanting/icon.png"
 
 [[dependencies.darkenchanting]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.0,)"
+versionRange = "[26.3.0.103,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.darkenchanting]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21,)"
+versionRange = "[26.3,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.darkenchanting]]
 modId = "architectury"
 type = "required"
-versionRange = "[13.0.1,)"
+versionRange = "[22.1.7,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.darkenchanting]]
+modId = "omegaconfig"
+type = "required"
+versionRange = "[1.5.5,)"
 ordering = "AFTER"
 side = "BOTH"

@@ -6,5 +6,22 @@
   "item.darkenchanting.table_upgrade": "Улучшение стола",
   "message.darkenchanting.table_upgrade": "Вам нужно присесть и щёлкнуть правой кнопкой мыши по ванильному чародейскому столу, чтобы это сработало!",
   "tag.enchantment.darkenchanting.disabled": "Отключенные чары",
-  "tag.block.darkenchanting.crying_obsidian": "Блоки плачущего обсидиана"
+  "tag.block.darkenchanting.crying_obsidian": "Блоки плачущего обсидиана",
+  "message.darkenchanting.rejected.enchant": "Сервер отклонил запрос на зачарование. %s",
+  "message.darkenchanting.rejected.repair": "Сервер отклонил запрос на починку. %s",
+  "message.darkenchanting.operator": "[Dark Enchanting] Игрок %s отправил недопустимый пакет. %s Это может быть признаком использования читов. Если дело не в читах, обратитесь к разработчику Dark Enchanting.",
+  "message.darkenchanting.reason.closed": "Исходное меню зачарования уже закрыто.",
+  "message.darkenchanting.reason.stale": "Инвентарь изменился. Проверьте предмет и повторите попытку.",
+  "message.darkenchanting.reason.table": "Стол отсутствует или слишком далеко.",
+  "message.darkenchanting.reason.item": "Поместите в стол один подходящий предмет.",
+  "message.darkenchanting.reason.no_change": "Чары не изменятся.",
+  "message.darkenchanting.reason.undamaged": "Предмет не нуждается в починке.",
+  "message.darkenchanting.reason.xp": "Недостаточно опыта для оплаты по текущей цене.",
+  "message.darkenchanting.reason.cost": "Не удалось вычислить допустимую стоимость в единицах опыта.",
+  "message.darkenchanting.reason.position": "Указанный стол не соответствует открытому меню.",
+  "message.darkenchanting.reason.level": "Уровень чар вне допустимого диапазона.",
+  "message.darkenchanting.reason.disabled": "Сервер отключил одни из выбранных чар.",
+  "message.darkenchanting.reason.unsupported": "Некоторые чары неприменимы к этому предмету.",
+  "message.darkenchanting.reason.conflict": "Выбранные чары несовместимы.",
+  "message.darkenchanting.reason.unknown": "Сервер не распознал чары."
 }

@@ -1,29 +1,29 @@
 package io.github.frqnny.darkenchanting.util;
 
 import io.github.frqnny.darkenchanting.init.ModTags;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.EnchantmentTags;
-import net.minecraft.world.World;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.Level;
 
 public class TagUtils {
 
-    public static boolean isEnchantmentDisabled(World world, Enchantment enchantment) {
-        Registry<Enchantment> registry = world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
-        var regEntry = registry.getEntry(enchantment);
-        return regEntry.isIn(ModTags.DISABLED);
+    public static boolean isEnchantmentDisabled(Level world, Enchantment enchantment) {
+        Registry<Enchantment> registry = world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var regEntry = registry.wrapAsHolder(enchantment);
+        return regEntry.is(ModTags.DISABLED) || regEntry.is(ModTags.LEGACY_DISABLED);
     }
 
-    public static boolean isEnchantmentTreasure(World world, Enchantment enchantment) {
-        Registry<Enchantment> registry = world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
-        var regEntry = registry.getEntry(enchantment);
-        return regEntry.isIn(EnchantmentTags.TREASURE);
+    public static boolean isEnchantmentTreasure(Level world, Enchantment enchantment) {
+        Registry<Enchantment> registry = world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var regEntry = registry.wrapAsHolder(enchantment);
+        return regEntry.is(EnchantmentTags.TREASURE);
     }
 
-    public static boolean isEnchantmentCurse(World world, Enchantment enchantment) {
-        Registry<Enchantment> registry = world.getRegistryManager().getOrThrow(RegistryKeys.ENCHANTMENT);
-        var regEntry = registry.getEntry(enchantment);
-        return regEntry.isIn(EnchantmentTags.CURSE);
+    public static boolean isEnchantmentCurse(Level world, Enchantment enchantment) {
+        Registry<Enchantment> registry = world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var regEntry = registry.wrapAsHolder(enchantment);
+        return regEntry.is(EnchantmentTags.CURSE);
     }
 }
