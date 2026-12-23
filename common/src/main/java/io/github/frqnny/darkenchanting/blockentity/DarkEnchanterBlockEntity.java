@@ -2,7 +2,7 @@ package io.github.frqnny.darkenchanting.blockentity;
 
 import dev.architectury.registry.menu.ExtendedMenuDataProvider;
 import io.github.frqnny.darkenchanting.init.ModBlocks;
-import io.github.frqnny.darkenchanting.screen.DarkEnchanterScreenHandler;
+import io.github.frqnny.darkenchanting.screen.DarkEnchanterMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -29,7 +29,7 @@ public class DarkEnchanterBlockEntity extends BlockEntityWithBook implements Ext
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int syncId, Inventory inv, Player player) {
-        return new DarkEnchanterScreenHandler(syncId, inv, ContainerLevelAccess.create(this.level, this.worldPosition));
+        return new DarkEnchanterMenu(syncId, inv, this.worldPosition, ContainerLevelAccess.create(this.level, this.worldPosition));
     }
 
     @Override

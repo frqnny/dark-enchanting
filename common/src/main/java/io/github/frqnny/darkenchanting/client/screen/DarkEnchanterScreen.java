@@ -6,7 +6,7 @@ import io.github.frqnny.darkenchanting.DarkEnchanting;
 import io.github.frqnny.darkenchanting.client.screen.widget.EnchantSlidersListWidget;
 import io.github.frqnny.darkenchanting.network.EnchantPacket;
 import io.github.frqnny.darkenchanting.network.RepairPacket;
-import io.github.frqnny.darkenchanting.screen.DarkEnchanterScreenHandler;
+import io.github.frqnny.darkenchanting.screen.DarkEnchanterMenu;
 import io.github.frqnny.darkenchanting.util.BookcaseUtils;
 import io.github.frqnny.darkenchanting.util.CostUtils;
 import io.github.frqnny.darkenchanting.util.EnchantingUtils;
@@ -16,11 +16,11 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -31,7 +31,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.List;
 
-public class DarkEnchanterScreen extends AbstractContainerScreen<DarkEnchanterScreenHandler> {
+public class DarkEnchanterScreen extends AbstractContainerScreen<DarkEnchanterMenu> {
     public static final Identifier BACKGROUND = DarkEnchanting.id("textures/gui/dark_enchanter.png");
     public final Object2IntMap<Holder<Enchantment>> enchantmentsToApply = new Object2IntOpenHashMap<>();
     public final Object2IntMap<Holder<Enchantment>> enchantmentsOnStack = new Object2IntOpenHashMap<>();
@@ -42,11 +42,12 @@ public class DarkEnchanterScreen extends AbstractContainerScreen<DarkEnchanterSc
     private String bookcaseStats = "";
     private List<Component> tooltip;
     private int tooltipExperience;
+    private ItemStack lastInput = ItemStack.EMPTY;
     private Button enchantButton;
     private Button repairButton;
     private EnchantSlidersListWidget enchantSliders;
 
-    public DarkEnchanterScreen(DarkEnchanterScreenHandler handler, Inventory inventory, Component title) {
+    public DarkEnchanterScreen(DarkEnchanterMenu handler, Inventory inventory, Component title) {
         super(handler, inventory, title, DEFAULT_IMAGE_WIDTH, DEFAULT_IMAGE_HEIGHT + 100);
         this.titleLabelX -= 9;
         this.inventoryLabelY = this.imageHeight - 94;
@@ -77,9 +78,11 @@ public class DarkEnchanterScreen extends AbstractContainerScreen<DarkEnchanterSc
                         135
                 )
         );
+        refreshInput(menu.getEnchantStack());
     }
 
-    public void onStackUpdate(ItemStack stack) {
+    private void refreshInput(ItemStack stack) {
+        lastInput = stack.copy();
         enchantmentsToApply.clear();
         enchantmentsOnStack.clear();
 
@@ -97,9 +100,9 @@ public class DarkEnchanterScreen extends AbstractContainerScreen<DarkEnchanterSc
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractBackground(context, mouseX, mouseY, delta);
-        context.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos - 9, topPos, 0, 0, this.imageWidth + 40, this.imageHeight, 304, 304);
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
+        context.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos - 9, topPos, 0, 0, this.imageWidth + 40, this.imageHeight, 304, 304);
         context.setComponentTooltipForNextFrame(getClient().font, this.getTooltip(), leftPos - 120, topPos + 43);
     }
 
@@ -109,7 +112,7 @@ public class DarkEnchanterScreen extends AbstractContainerScreen<DarkEnchanterSc
 
     private void recalculateEnchantmentCost(BookcaseUtils.Stats stats) {
         LocalPlayer player = getClient().player;
-        int totalExperience = PlayerUtils.syncAndGetTotalExperience(player);
+        int totalExperience = PlayerUtils.getTotalExperience(player);
         int baseCost = CostUtils.getExperienceCost(getClient().level, enchantmentsToApply, enchantmentsOnStack);
         double discount = stats.discount();
         enchantCost = BookcaseUtils.applyDiscount(baseCost, discount);
@@ -137,8 +140,8 @@ public class DarkEnchanterScreen extends AbstractContainerScreen<DarkEnchanterSc
 
     private void recalculateRepairCost(double discount) {
         LocalPlayer player = getClient().player;
-        int totalExperience = PlayerUtils.syncAndGetTotalExperience(player);
-        ItemStack stack = getMenu().inv.getEnchantStack();
+        int totalExperience = PlayerUtils.getTotalExperience(player);
+        ItemStack stack = getMenu().getEnchantStack();
         repairCost = BookcaseUtils.applyDiscount(CostUtils.getRepairCost(stack), discount);
         tooltip = null;
         repairButton.active = stack.isDamaged() && (totalExperience >= repairCost || player.isCreative());
@@ -192,10 +195,9 @@ public class DarkEnchanterScreen extends AbstractContainerScreen<DarkEnchanterSc
     @Override
     protected void containerTick() {
         super.containerTick();
-        var screenHandler = getMenu();
-        if (screenHandler.hasStackUpdate()) {
-            screenHandler.handleStackUpdate();
-            this.onStackUpdate(screenHandler.inv.getEnchantStack());
+        ItemStack input = menu.getEnchantStack();
+        if (!ItemStack.matches(lastInput, input)) {
+            refreshInput(input);
         }
     }
 

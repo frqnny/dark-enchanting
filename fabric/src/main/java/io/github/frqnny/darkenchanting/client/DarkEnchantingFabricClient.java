@@ -8,7 +8,7 @@ import net.fabricmc.api.ClientModInitializer;
 public final class DarkEnchantingFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        BlockEntityRendererRegistry.register(ModBlocks.DE_BLOCK_ENTITY.get(), DarkEnchanterBlockEntityRenderer::new);
         DarkEnchantingClient.init();
+        BlockEntityRendererRegistry.register(ModBlocks.DE_BLOCK_ENTITY.get(), DarkEnchanterBlockEntityRenderer::new);
     }
 }

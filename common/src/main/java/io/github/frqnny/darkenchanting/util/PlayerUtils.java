@@ -1,7 +1,6 @@
 package io.github.frqnny.darkenchanting.util;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
 //Due to horrible vanilla methods, these should be used instead when dealing with xp
@@ -54,7 +53,7 @@ public class PlayerUtils {
     public static void modifyExperience(Player player, int experience) {
 
         player.increaseScore(Math.abs(experience));
-        player.totalExperience = Mth.clamp(player.totalExperience + experience, 0, Integer.MAX_VALUE);
+        player.totalExperience = Math.clamp(player.totalExperience + experience, 0, Integer.MAX_VALUE);
 
         //recalculate player level and experience progress
         int playerLevel = 0;

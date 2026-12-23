@@ -35,7 +35,7 @@ public class EnchantSlidersListWidget extends ContainerObjectSelectionList<Encha
 
     public void populateSliders() {
         this.clearEntries();
-        ItemStack stack = screen.getMenu().inv.getEnchantStack();
+        ItemStack stack = screen.getMenu().getEnchantStack();
         if (stack.isEmpty()) {
             return;
         }
@@ -89,10 +89,10 @@ public class EnchantSlidersListWidget extends ContainerObjectSelectionList<Encha
             return new WidgetEntry(widget);
         }
 
-        @Override
-        public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             slider.setPosition(getContentX(), getContentY());
-            slider.extractRenderState(context, mouseX, mouseY, tickDelta);
+            slider.extractRenderState(graphics);
         }
 
         @Override

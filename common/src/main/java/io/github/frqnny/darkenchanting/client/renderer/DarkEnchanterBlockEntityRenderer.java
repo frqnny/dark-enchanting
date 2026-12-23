@@ -57,7 +57,7 @@ public class DarkEnchanterBlockEntityRenderer implements BlockEntityRenderer<Dar
         float left = Mth.frac(state.flip + 0.25F) * 1.6F - 0.3F;
         float right = Mth.frac(state.flip + 0.75F) * 1.6F - 0.3F;
         BookModel.State animation = BookModel.State.forAnimation(state.time,
-                Mth.clamp(left, 0.0F, 1.0F), Mth.clamp(right, 0.0F, 1.0F), state.open);
+                Math.clamp(left, 0.0F, 1.0F), Math.clamp(right, 0.0F, 1.0F), state.open);
         collector.submitModel(book, animation, pose, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, BOOK_TEX, sprites, 0);
         if (state.breakProgress != null) {
             collector.order(1).submitCrumblingOverlay(book, animation, pose, BOOK_TEX.renderType(book.renderType()),

@@ -5,18 +5,17 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.function.IntConsumer;
@@ -118,12 +117,12 @@ public class EnchantSliderWidget extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        context.blitSprite(RenderPipelines.GUI_TEXTURED, this.getTexture(), this.getX(), this.getY(), this.getWidth(), this.getHeight());
+    public void extractWidgetRenderState(GuiGraphicsExtractor context) {
+        context.blitSprite(GuiPipeline.TEXTURED, this.getTexture(), this.getX(), this.getY(), this.getWidth(), this.getHeight());
         if (activated) {
             double ratio = (double) this.level / this.max;
             int xOffset = (int) Math.round(ratio * (this.getWidth() - 8));
-            context.blitSprite(RenderPipelines.GUI_TEXTURED, this.getHandleTexture(), this.getX() + xOffset, this.getY(), 8, this.getHeight());
+            context.blitSprite(GuiPipeline.TEXTURED, this.getHandleTexture(), this.getX() + xOffset, this.getY(), 8, this.getHeight());
         }
         extractScrollingStringOverContents(context.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE), getMessage(), 8);
 
@@ -172,7 +171,7 @@ public class EnchantSliderWidget extends AbstractWidget {
     private void setValue(int value) {
         if (isActivated()) {
             int d = this.level;
-            this.level = Mth.clamp(value, MIN_ENCHANT_VALUE, max);
+            this.level = Math.clamp(value, MIN_ENCHANT_VALUE, max);
             if (d != this.level) {
                 this.applyValue();
             }

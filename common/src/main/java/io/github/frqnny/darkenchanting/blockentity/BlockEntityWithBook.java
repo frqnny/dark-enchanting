@@ -74,11 +74,11 @@ public class BlockEntityWithBook extends BlockEntity {
         }
 
         be.bookRotation += g * 0.4F;
-        be.nextPageTurningSpeed = Mth.clamp(be.nextPageTurningSpeed, 0.0F, 1.0F);
+        be.nextPageTurningSpeed = Math.clamp(be.nextPageTurningSpeed, 0.0F, 1.0F);
         ++be.ticks;
         be.pageAngle = be.nextPageAngle;
         float h = (be.flipRandom - be.nextPageAngle) * 0.4F;
-        h = Mth.clamp(h, -0.2F, 0.2F);
+        h = Math.clamp(h, -0.2F, 0.2F);
         be.flipTurn += (h - be.flipTurn) * 0.9F;
         be.nextPageAngle += be.flipTurn;
     }

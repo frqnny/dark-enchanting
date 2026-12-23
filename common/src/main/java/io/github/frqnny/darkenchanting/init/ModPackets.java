@@ -4,7 +4,7 @@ import dev.architectury.networking.NetworkManager;
 import io.github.frqnny.darkenchanting.DarkEnchanting;
 import io.github.frqnny.darkenchanting.network.EnchantPacket;
 import io.github.frqnny.darkenchanting.network.RepairPacket;
-import io.github.frqnny.darkenchanting.screen.DarkEnchanterScreenHandler;
+import io.github.frqnny.darkenchanting.screen.DarkEnchanterMenu;
 import io.github.frqnny.darkenchanting.util.BookcaseUtils;
 import io.github.frqnny.darkenchanting.util.CostUtils;
 import io.github.frqnny.darkenchanting.util.EnchantingUtils;
@@ -43,7 +43,7 @@ public class ModPackets {
     private static void handle(ServerPlayer player, int menuId, int stateId, BlockPos requestedPos,
                                @Nullable Object2IntMap<Holder<Enchantment>> requested) {
         boolean repair = requested == null;
-        if (!(player.containerMenu instanceof DarkEnchanterScreenHandler menu) || menu.containerId != menuId) {
+        if (!(player.containerMenu instanceof DarkEnchanterMenu menu) || menu.containerId != menuId) {
             reject(player, null, repair, Failure.CLOSED);
             return;
         }
@@ -62,7 +62,7 @@ public class ModPackets {
         }
 
         ItemStack stack = menu.getEnchantStack();
-        if (stack.isEmpty() || stack.getCount() != 1 || !menu.inv.canPlaceItem(0, stack)) {
+        if (stack.isEmpty() || stack.getCount() != 1 || !menu.getSlot(0).mayPlace(stack)) {
             reject(player, menu, repair, Failure.ITEM);
             return;
         }
@@ -112,7 +112,7 @@ public class ModPackets {
                 1.0F, level.getRandom().nextFloat() * 0.2F + 0.9F);
     }
 
-    private static void reject(ServerPlayer player, @Nullable DarkEnchanterScreenHandler menu, boolean repair, Failure failure) {
+    private static void reject(ServerPlayer player, @Nullable DarkEnchanterMenu menu, boolean repair, Failure failure) {
         if (menu != null) {
             if (failure.suspicious() || failure == Failure.TABLE) player.closeContainer();
             else menu.sendAllDataToRemote();
